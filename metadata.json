@@ -1,0 +1,6 @@
+{
+  "name": "GfG DSA Mistake Logger & Spaced-Revision Coach",
+  "description": "A personal DSA mistake tracker for GeeksforGeeks practice with progressive anti-spoiler hints, Gemini & offline fallback diagnosis, and spaced-repetition revision coaching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
