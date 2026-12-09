@@ -1,4 +1,5 @@
 import React from 'react';
+import { clearAllMistakeQuestData } from '../lib/storage';
 import { BugsyMascot } from './BugsyMascot';
 
 interface ErrorBoundaryState {
@@ -18,6 +19,15 @@ export class ErrorBoundary extends React.Component<
     return { hasError: true };
   }
 
+  componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    console.error('MistakeQuest UI boundary caught an error:', error, info.componentStack);
+  }
+
+  handleResetAndReload = (): void => {
+    clearAllMistakeQuestData();
+    window.location.reload();
+  };
+
   render() {
     if (this.state.hasError) {
       return (
@@ -32,13 +42,27 @@ export class ErrorBoundary extends React.Component<
             <p className="mt-2 text-sm mq-muted">
               All your Mistake Finds, XP, and badges are safely saved in your browser.
             </p>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="mq-btn-primary mt-4 px-4 py-2 text-sm font-bold cursor-pointer"
-            >
-              Reload MistakeQuest
-            </button>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="mq-btn-primary px-4 py-2 text-sm font-bold cursor-pointer"
+              >
+                Reload MistakeQuest
+              </button>
+              <button
+                type="button"
+                onClick={this.handleResetAndReload}
+                className="rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--mq-surface-soft)',
+                  border: '1px solid var(--mq-border)',
+                  color: 'var(--mq-text)',
+                }}
+              >
+                Reset local cache
+              </button>
+            </div>
           </div>
         </div>
       );

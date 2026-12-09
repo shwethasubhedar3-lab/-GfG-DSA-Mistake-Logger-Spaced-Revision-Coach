@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
@@ -798,6 +799,10 @@ async function startServer() {
     }
   });
 
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'API route not found.' });
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -807,9 +812,33 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    const indexHtmlPath = path.join(distPath, 'index.html');
+
+    app.use(
+      '/assets',
+      express.static(path.join(distPath, 'assets'), {
+        maxAge: '1y',
+        immutable: true,
+        fallthrough: false,
+      })
+    );
+    app.use('/assets', (_err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+      res.status(404).end();
+    });
+
+    app.use(express.static(distPath, { index: false }));
+    app.get('*', (req, res) => {
+      // Never serve index.html for missing static file extensions (avoids JS/CSS MIME type white screens)
+      if (/\.(js|mjs|css|map|png|jpg|jpeg|svg|ico|woff2?|json)$/i.test(req.path)) {
+        res.status(404).end();
+        return;
+      }
+      if (!fs.existsSync(indexHtmlPath)) {
+        res.status(503).send('MistakeQuest production build is missing. Run npm run build first.');
+        return;
+      }
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      res.sendFile(indexHtmlPath);
     });
   }
 

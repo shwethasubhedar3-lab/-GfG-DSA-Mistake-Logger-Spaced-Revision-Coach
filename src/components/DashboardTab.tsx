@@ -51,8 +51,8 @@ export function DashboardTab({
   const latestBadge = ALL_BADGES.find((b) => b.id === latestBadgeId) ?? null;
 
   const questTopic = gamification.weeklyQuest?.topic || getTopPowerUpTopic(finds);
-  const questTarget = gamification.weeklyQuest?.targetCount || 2;
-  const questProgress = gamification.weeklyQuest?.currentCount || 0;
+  const questTarget = Math.max(1, gamification.weeklyQuest?.targetCount || 2);
+  const questProgress = Math.max(0, gamification.weeklyQuest?.currentCount || 0);
   const questPct = Math.min(100, Math.round((questProgress / questTarget) * 100));
 
   if (finds.length === 0) {
@@ -120,7 +120,7 @@ export function DashboardTab({
               border: '1.5px solid rgba(255, 255, 255, 0.35)',
             }}
           >
-            <BugsyMascot size="lg" className="h-13 w-13" />
+            <BugsyMascot size="md" className="h-12 w-12" />
           </div>
           <div>
             <div className="text-xs font-bold uppercase tracking-wider opacity-85">
